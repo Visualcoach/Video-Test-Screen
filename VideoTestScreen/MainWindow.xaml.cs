@@ -1,23 +1,29 @@
+using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using System;
 using Windows.Media.Playback;
+using App.Services;
 
 namespace VideoTestScreen
 {
     public sealed partial class MainWindow : Window
-    {
-        private readonly DispatcherTimer _clockTimer;
+    { 
 
         public MainWindow()
         {
+            WeakReferenceMessenger.Default.Register<MainWindow, TimeServiceDataMessage>(this, (r, m) =>
+            {
+                DispatcherQueue.TryEnqueue(() =>
+                {
+                    // Update the UI with the new data
+                    var data = m.Value;
+                    RefreshClock(data);
+                });
+                
+            });
             this.ExtendsContentIntoTitleBar = true;
             InitializeComponent();
-
-            _clockTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(0.05) };
-            _clockTimer.Tick += (s, e) => UpdateClock();
-            _clockTimer.Start();
-            UpdateClock();
 
             mediaPlayer.Loaded += (s, e) =>
             {
@@ -33,19 +39,15 @@ namespace VideoTestScreen
             };
         }
 
-        private void UpdateClock()
+        private void RefreshClock(ITimeServiceData data)
         {
-            var now = DateTime.Now;
-            DigitalClock.Text = now.ToString("HH:mm:ss.ff");
-
-            double second = now.Second + now.Millisecond / 1000.0;
-            double minute = now.Minute + second / 60.0;
-            double hour = now.Hour % 12 + minute / 60.0;
-
-            SecondHand.Angle = second * 6.0;
-            MinuteHand.Angle = minute * 6.0;
-            HourHand.Angle = hour * 30.0;
+            // Handle the message
+            DigitalClock.Text = data.CurrentDateTime;
+            HourHand.Angle = data.HourAngle;
+            MinuteHand.Angle = data.MinutesAngle;
+            SecondHand.Angle = data.SecondsAngle;
         }
+
 
         private async void OpenVideoButton_Click(object sender, RoutedEventArgs e)
         {

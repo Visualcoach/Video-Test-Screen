@@ -4,6 +4,7 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Project Path="App.Services/App.Services.csproj" Id="3faca1fd-d5b6-4b12-8975-f942dc873673" />
   <Project Path="VideoTestScreen/VideoTestScreen.csproj">
     <Platform Solution="*|ARM64" Project="ARM64" />
     <Platform Solution="*|x64" Project="x64" />

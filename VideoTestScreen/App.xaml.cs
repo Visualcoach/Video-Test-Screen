@@ -1,4 +1,5 @@
-﻿using Microsoft.UI.Xaml;
+﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Data;
@@ -15,6 +16,7 @@ using Windows.ApplicationModel;
 using Windows.ApplicationModel.Activation;
 using Windows.Foundation;
 using Windows.Foundation.Collections;
+using App.Services;
 
 // To learn more about WinUI, the WinUI project structure,
 // and more about our project templates, see: http://aka.ms/winui-project-info.
@@ -35,7 +37,19 @@ namespace VideoTestScreen
         public App()
         {
             InitializeComponent();
+            ServiceProvider = ServicesCollections();
         }
+        ServiceProvider ServiceProvider { get; set; }
+        private ServiceProvider ServicesCollections()
+        {
+            _serviceCollection = new ServiceCollection();
+            _serviceCollection.AddSingleton<ITimeService, TimeService>();
+            var serviceProvider= _serviceCollection.BuildServiceProvider();
+            ServiceProvider = serviceProvider;
+            return serviceProvider;
+        }
+
+        ServiceCollection _serviceCollection;
 
         /// <summary>
         /// Invoked when the application is launched.
@@ -43,6 +57,7 @@ namespace VideoTestScreen
         /// <param name="args">Details about the launch request and process.</param>
         protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {
+            ServiceProvider.GetService<ITimeService>();
             _window = new MainWindow();
             _window.Activate();
         }
