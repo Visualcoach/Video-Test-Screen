@@ -134,6 +134,11 @@ fileInput.addEventListener('change', (event) => {
 
   const url = URL.createObjectURL(file);
 
+  // createObjectURL always produces a blob: URL; guard before assigning to the video source
+  if (!url.startsWith('blob:')) {
+    return;
+  }
+
   // Revoke the previous object URL to free memory
   if (videoPlayer.src && videoPlayer.src.startsWith('blob:')) {
     URL.revokeObjectURL(videoPlayer.src);
