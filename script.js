@@ -132,10 +132,21 @@ fileInput.addEventListener('change', (event) => {
   const file = event.target.files[0];
   if (!file) return;
 
-  const url = URL.createObjectURL(file);
+  const rawUrl = URL.createObjectURL(file);
 
-  // createObjectURL always produces a blob: URL; guard before assigning to the video source
-  if (!url.startsWith('blob:')) {
+  // Parse the URL and verify it is a blob: URL before using it.
+  // URL.createObjectURL always returns a blob: URL, but parsing it through
+  // the URL constructor sanitises the value and makes the intent explicit.
+  let safeUrl;
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'blob:') {
+      URL.revokeObjectURL(rawUrl);
+      return;
+    }
+    safeUrl = parsed.href;
+  } catch (_) {
+    URL.revokeObjectURL(rawUrl);
     return;
   }
 
@@ -144,7 +155,7 @@ fileInput.addEventListener('change', (event) => {
     URL.revokeObjectURL(videoPlayer.src);
   }
 
-  videoPlayer.src = url;
+  videoPlayer.src = safeUrl;
   videoPlayer.load();
   filenameEl.textContent = file.name;
   timecodeEl.textContent = '00:00:00:00';
