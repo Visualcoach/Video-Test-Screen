@@ -1,0 +1,266 @@
+/* =========================================================
+   Video Test Screen — Stylesheet
+   ========================================================= */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #0a0a0a;
+  --panel-bg: #111;
+  --border: #222;
+  --text: #e0e0e0;
+  --label: #888;
+  --accent: #00d4ff;
+  --danger: #ff4444;
+  --font-mono: 'Courier New', Courier, monospace;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+}
+
+#app {
+  display: grid;
+  grid-template-rows: 80px auto 1fr;
+  min-height: 100vh;
+  gap: 12px;
+  padding: 12px;
+}
+
+/* =========================================================
+   Color Bars
+   ========================================================= */
+
+#color-bars {
+  display: flex;
+  width: 100%;
+  height: 80px;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.bar {
+  flex: 1;
+}
+
+/* SMPTE 75% color bars */
+.bar.white   { background: #c0c0c0; }
+.bar.yellow  { background: #c0c000; }
+.bar.cyan    { background: #00c0c0; }
+.bar.green   { background: #00c000; }
+.bar.magenta { background: #c000c0; }
+.bar.red     { background: #c00000; }
+.bar.blue    { background: #0000c0; }
+.bar.black   { background: #000000; }
+
+/* =========================================================
+   Info Panel (Clock + Frame Stats)
+   ========================================================= */
+
+#info-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+#clock-section,
+#frame-section {
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Clock */
+
+#clock {
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  font-weight: bold;
+  color: var(--accent);
+  letter-spacing: 0.05em;
+  line-height: 1;
+}
+
+#milliseconds {
+  font-size: clamp(1rem, 3vw, 1.8rem);
+  color: var(--label);
+  letter-spacing: 0.08em;
+  margin-top: 4px;
+}
+
+/* Frame Stats */
+
+#frame-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 10px;
+}
+
+#frame-rate-display,
+#measured-fps-display,
+#frame-counter-display,
+#dropped-frames-display {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.label {
+  font-size: 0.65rem;
+  color: var(--label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+#fps-selector {
+  background: #1a1a1a;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 1.4rem;
+  padding: 2px 6px;
+  width: fit-content;
+  cursor: pointer;
+}
+
+#fps-selector:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#measured-fps,
+#frame-counter,
+#dropped-frames {
+  font-size: 1.4rem;
+  font-weight: bold;
+  letter-spacing: 0.05em;
+}
+
+#measured-fps { color: #00ff88; }
+#frame-counter { color: var(--text); }
+#dropped-frames { color: var(--danger); }
+
+/* =========================================================
+   Video Section
+   ========================================================= */
+
+#video-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#video-wrapper {
+  position: relative;
+  flex: 1;
+  background: #000;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+}
+
+#video-player {
+  width: 100%;
+  height: 100%;
+  max-height: 60vh;
+  display: block;
+  object-fit: contain;
+}
+
+#video-overlay {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  background: rgba(0, 0, 0, 0.7);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  padding: 4px 8px;
+  border-radius: 3px;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+
+#video-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.file-label {
+  cursor: pointer;
+  background: #1a3a4a;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  padding: 6px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+
+.file-label:hover,
+.file-label:focus {
+  background: var(--accent);
+  color: #000;
+  outline: none;
+}
+
+.file-label input[type="file"] {
+  display: none;
+}
+
+#video-info {
+  flex: 1;
+  overflow: hidden;
+}
+
+#video-filename {
+  font-size: 0.8rem;
+  color: var(--label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+
+/* =========================================================
+   Responsive Adjustments
+   ========================================================= */
+
+@media (max-width: 600px) {
+  #info-panel {
+    grid-template-columns: 1fr;
+  }
+
+  #frame-section {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  #clock {
+    font-size: 2.5rem;
+  }
+}

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video Test Screen</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- Color Bars -->
+    <div id="color-bars" aria-label="SMPTE color bars">
+      <div class="bar white"></div>
+      <div class="bar yellow"></div>
+      <div class="bar cyan"></div>
+      <div class="bar green"></div>
+      <div class="bar magenta"></div>
+      <div class="bar red"></div>
+      <div class="bar blue"></div>
+      <div class="bar black"></div>
+    </div>
+
+    <!-- Clock and Frame Info -->
+    <div id="info-panel">
+      <div id="clock-section">
+        <div id="clock" aria-live="polite" aria-label="Current time">00:00:00</div>
+        <div id="milliseconds" aria-live="polite">.000</div>
+      </div>
+      <div id="frame-section">
+        <div id="frame-rate-display">
+          <span class="label">TARGET FPS</span>
+          <select id="fps-selector" aria-label="Select target frame rate">
+            <option value="24">24</option>
+            <option value="25">25</option>
+            <option value="30" selected>30</option>
+            <option value="50">50</option>
+            <option value="60">60</option>
+            <option value="120">120</option>
+          </select>
+        </div>
+        <div id="measured-fps-display">
+          <span class="label">MEASURED FPS</span>
+          <span id="measured-fps">--</span>
+        </div>
+        <div id="frame-counter-display">
+          <span class="label">FRAMES</span>
+          <span id="frame-counter">0</span>
+        </div>
+        <div id="dropped-frames-display">
+          <span class="label">DROPPED</span>
+          <span id="dropped-frames">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Video Player -->
+    <div id="video-section">
+      <div id="video-wrapper">
+        <video id="video-player" controls playsinline>
+          <p>Your browser does not support the video element.</p>
+        </video>
+        <div id="video-overlay" aria-hidden="true">
+          <span id="video-timecode">00:00:00:00</span>
+        </div>
+      </div>
+      <div id="video-controls">
+        <label for="video-file-input" class="file-label" role="button" tabindex="0">
+          Load Video File
+          <input type="file" id="video-file-input" accept="video/*" aria-label="Load a video file">
+        </label>
+        <div id="video-info">
+          <span id="video-filename">No file loaded</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
