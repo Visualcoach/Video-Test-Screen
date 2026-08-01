@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "VideoTestScreen (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "VideoTestScreen (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
