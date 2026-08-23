@@ -10,7 +10,8 @@ namespace App.Services
         double HourAngle { get; set; }
         double MinutesAngle { get; set; }
         double SecondsAngle { get; set; }
+        int Elapsed { get; set; }
 
-        
+
     }
 }

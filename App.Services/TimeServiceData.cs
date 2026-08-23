@@ -12,5 +12,6 @@ namespace App.Services
         public double SecondsAngle { get; set; } = 0;
         public double MinutesAngle { get; set; } = 0;
         public double HourAngle { get; set; } = 0;
+        public int Elapsed { get; set; } = 0;
     }
 }

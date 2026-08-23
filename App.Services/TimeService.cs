@@ -1,76 +1,100 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
-using Microsoft.UI.Dispatching;
-using Microsoft.UI.Xaml;
 using System;
+using System.Diagnostics;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace App.Services;
 
 public partial class TimeService : ObservableObject, IDisposable, ITimeService
 {
-    private readonly DispatcherTimer _clockTimer;
+    private readonly CancellationTokenSource _cts = new();
 
-    private DateTime _currentDateTime;
-
+    private Task? _timerTask;
+    internal Stopwatch _stopwatch;
     public TimeService()
     {
-        _clockTimer = new DispatcherTimer
-        {
-            Interval = TimeSpan.FromMilliseconds(50)
-        };
-
-        _clockTimer.Tick += ClockTimer_Tick;
-
-        UpdateElapsedTime();
-        _clockTimer.Start();
-    }
-
-    private void ClockTimer_Tick(object? sender, object e)
-    {
-        UpdateElapsedTime();
-    }
-
-    private void UpdateElapsedTime()
-    {
-        _currentDateTime = DateTime.Now;
-        var timeNow = _currentDateTime.ToString("HH:mm:ss.ff");
-
-        var second = _currentDateTime.Second +
-                 _currentDateTime.Millisecond / 1000.0;
-
-        var minute = _currentDateTime.Minute +
-                 second / 60.0;
-
-        var hour = _currentDateTime.Hour % 12 +
-               minute / 60.0;
-
-        ITimeServiceData timeService = new TimeServiceData
-        {
-            CurrentDateTime = timeNow,
-            HourAngle = hour * 30.0,
-            MinutesAngle = minute * 6.0,
-            SecondsAngle = second * 6.0
-        };
-        WeakReferenceMessenger.Default.Send(new TimeServiceDataMessage(timeService));
+        Start();
     }
 
     public void Start()
     {
-        if (!_clockTimer.IsEnabled)
+        if (_timerTask is { IsCompleted: false })
+            return;
+
+        _timerTask = RunTimerAsync(_cts.Token);
+    }
+
+    private async Task RunTimerAsync(CancellationToken cancellationToken)
+    {
+        const double intervalMs = 20.0;
+
+        _stopwatch = Stopwatch.StartNew();
+        double nextTick = 0;
+
+        while (!cancellationToken.IsCancellationRequested)
         {
+            nextTick += intervalMs;
+
             UpdateElapsedTime();
-            _clockTimer.Start();
+
+            double remaining =
+                nextTick - _stopwatch.Elapsed.TotalMilliseconds;
+
+            if (remaining > 1)
+            {
+                await Task.Delay(
+                    TimeSpan.FromMilliseconds(remaining),
+                    cancellationToken);
+            }
+            else
+            {
+                await Task.Yield();
+            }
         }
+    }
+
+    private void UpdateElapsedTime()
+    {
+        DateTime now = DateTime.Now;
+
+        string timeNow = now.ToString("HH:mm:ss.ff");
+
+        double second =
+            now.Second +
+            now.Millisecond / 1000.0;
+
+        double minute =
+            now.Minute +
+            second / 60.0;
+
+        double hour =
+            now.Hour % 12 +
+            minute / 60.0;
+
+        ITimeServiceData data = new TimeServiceData
+        {
+            CurrentDateTime = timeNow,
+            HourAngle = hour * 30.0,
+            MinutesAngle = minute * 6.0,
+            SecondsAngle = second * 6.0,
+            Elapsed =(int)_stopwatch.Elapsed.TotalMilliseconds //todo get the interval time in milliseconds from the stopwatch. 
+            
+        };
+
+        WeakReferenceMessenger.Default.Send(
+            new TimeServiceDataMessage(data));
     }
 
     public void Stop()
     {
-        _clockTimer.Stop();
+        _cts.Cancel();
     }
 
     public void Dispose()
     {
-        _clockTimer.Stop();
-        _clockTimer.Tick -= ClockTimer_Tick;
+        _cts.Cancel();
+        _cts.Dispose();
     }
 }

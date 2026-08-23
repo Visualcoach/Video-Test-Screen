@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Dispatching;
 using System;
 using Windows.Media.Playback;
 using App.Services;
@@ -8,22 +9,27 @@ using App.Services;
 namespace VideoTestScreen
 {
     public sealed partial class MainWindow : Window
-    { 
+    {
 
         public MainWindow()
         {
-            WeakReferenceMessenger.Default.Register<MainWindow, TimeServiceDataMessage>(this, (r, m) =>
-            {
-                DispatcherQueue.TryEnqueue(() =>
-                {
-                    // Update the UI with the new data
-                    var data = m.Value;
-                    RefreshClock(data);
-                });
-                
-            });
             this.ExtendsContentIntoTitleBar = true;
             InitializeComponent();
+
+            // Register messenger after XAML is initialized so UI elements are available.
+            WeakReferenceMessenger.Default.Register<MainWindow, TimeServiceDataMessage>(this, (r, m) =>
+            {
+                // Always marshal to the window's dispatcher to update UI safely.
+                var dq = r.DispatcherQueue;
+                if (dq is not null)
+                {
+                    dq.TryEnqueue(() =>
+                    {
+                        var data = m.Value;
+                        RefreshClock(data);
+                    });
+                }
+            });
 
             mediaPlayer.Loaded += (s, e) =>
             {
@@ -39,6 +45,8 @@ namespace VideoTestScreen
             };
         }
 
+        private TimeSpan _stopwatchTime = TimeSpan.Zero;
+        
         private void RefreshClock(ITimeServiceData data)
         {
             // Handle the message
@@ -46,8 +54,15 @@ namespace VideoTestScreen
             HourHand.Angle = data.HourAngle;
             MinuteHand.Angle = data.MinutesAngle;
             SecondHand.Angle = data.SecondsAngle;
-        }
 
+            _stopwatchTime += TimeSpan.FromMilliseconds(20);
+            ElapsedTimeStopWatch.Text = _stopwatchTime.ToString(@"hh\:mm\:ss\.ff");
+        }
+        private void StartStopButton_Click(object sender, RoutedEventArgs e)
+        {
+            _stopwatchTime = TimeSpan.Zero;
+            ElapsedTimeStopWatch.Text = _stopwatchTime.ToString(@"hh\:mm\:ss\.ff");
+        }
 
         private async void OpenVideoButton_Click(object sender, RoutedEventArgs e)
         {
@@ -71,5 +86,7 @@ namespace VideoTestScreen
                 mediaPlayer.Source = Windows.Media.Core.MediaSource.CreateFromStorageFile(file);
             }
         }
+
+        
     }
 }
